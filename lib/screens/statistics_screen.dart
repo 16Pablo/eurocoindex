@@ -383,7 +383,13 @@ class _ProgressCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(value: progress, minHeight: 7),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 7,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -464,7 +470,10 @@ class _ProgressRow extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             flex: 4,
-            child: LinearProgressIndicator(value: progress, minHeight: 6),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(value: progress, minHeight: 6),
+            ),
           ),
           const SizedBox(width: 12),
           SizedBox(
