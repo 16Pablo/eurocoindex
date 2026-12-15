@@ -74,62 +74,47 @@ class _StatisticsContent extends StatelessWidget {
               collected: collected,
               total: emittedCoins.length,
             ),
-            const _SectionTitle('Progreso por tipo'),
-            _ProgressCard(
-              title: 'Monedas normales',
-              collected: provider.countCollected(normalCoins),
-              total: normalCoins.length,
-              icon: Icons.toll,
+            _MedalSection(
+              title: 'Tipos de moneda',
+              entries: [
+                _ProgressEntry(
+                  label: 'Normales',
+                  collected: provider.countCollected(normalCoins),
+                  total: normalCoins.length,
+                  icon: Icons.toll,
+                ),
+                _ProgressEntry(
+                  label: 'Conmemorativas',
+                  collected: provider.countCollected(commemorativeCoins),
+                  total: commemorativeCoins.length,
+                  icon: Icons.stars_outlined,
+                ),
+              ],
             ),
-            _ProgressCard(
-              title: 'Monedas conmemorativas',
-              collected: provider.countCollected(commemorativeCoins),
-              total: commemorativeCoins.length,
-              icon: Icons.stars_outlined,
-            ),
-            const _SectionTitle('Progreso por país'),
-            _ProgressListCard(
-              title: 'Normales',
+            _MedalSection(
+              title: 'Países · monedas normales',
               entries: normalCountries,
               showFlags: true,
             ),
-            _ProgressListCard(
-              title: 'Conmemorativas',
+            _MedalSection(
+              title: 'Países · conmemorativas',
               entries: commemorativeCountries,
               showFlags: true,
             ),
-            const _SectionTitle('Progreso por año'),
-            _ProgressListCard(
-              title: 'Conmemorativas',
+            _MedalSection(
+              title: 'Series · monedas normales',
+              entries: normalSeries,
+            ),
+            _MedalSection(
+              title: 'Series · conmemorativas',
+              entries: commemorativeSeries,
+            ),
+            _MedalSection(
+              title: 'Años conmemorativos',
               entries: commemorativeYears,
             ),
-            const _SectionTitle('Progreso por valor'),
-            _ProgressListCard(title: 'Normales', entries: normalValues),
-            const _SectionTitle('Logros'),
-            _AchievementCard(
-              title: 'Países completados',
-              icon: Icons.flag_outlined,
-              entries: [
-                _achievementEntry('Normales', normalCountries),
-                _achievementEntry('Conmemorativas', commemorativeCountries),
-              ],
-            ),
-            _AchievementCard(
-              title: 'Series completadas',
-              icon: Icons.collections_bookmark_outlined,
-              entries: [
-                _achievementEntry('Normales', normalSeries),
-                _achievementEntry('Conmemorativas', commemorativeSeries),
-              ],
-            ),
-            _AchievementCard(
-              title: 'Años conmemorativos completados',
-              icon: Icons.calendar_month_outlined,
-              entries: [
-                _achievementEntry('Conmemorativas', commemorativeYears),
-              ],
-            ),
-            const _SectionTitle('Monedas más raras'),
+            _MedalSection(title: 'Valores', entries: normalValues),
+            const _SectionTitle('Hallazgos raros'),
             _RarestCoinsCard(title: 'De mi colección', coins: rarestCollected),
             _RarestCoinsCard(title: 'Del catálogo', coins: rarestCatalog),
           ],
@@ -145,12 +130,14 @@ class _ProgressEntry {
     required this.collected,
     required this.total,
     this.image,
+    this.icon = Icons.workspace_premium_outlined,
   });
 
   final String label;
   final int collected;
   final int total;
   final String? image;
+  final IconData icon;
 }
 
 List<_ProgressEntry> _countryProgress(List<Coin> coins, AppProvider provider) {
@@ -163,6 +150,7 @@ List<_ProgressEntry> _countryProgress(List<Coin> coins, AppProvider provider) {
     return _ProgressEntry(
       label: firstCoin.paisES,
       image: firstCoin.flag,
+      icon: Icons.flag_outlined,
       collected: provider.countCollected(entry.value),
       total: entry.value.length,
     );
@@ -183,6 +171,7 @@ List<_ProgressEntry> _seriesProgress(List<Coin> coins, AppProvider provider) {
       label: firstCoin.descrSerieES ?? entry.key,
       collected: provider.countCollected(entry.value),
       total: entry.value.length,
+      icon: Icons.collections_bookmark_outlined,
     );
   }).toList()..sort((a, b) => a.label.compareTo(b.label));
   return entries;
@@ -200,6 +189,7 @@ List<_ProgressEntry> _yearProgress(List<Coin> coins, AppProvider provider) {
         label: '$year',
         collected: provider.countCollected(groups[year]!),
         total: groups[year]!.length,
+        icon: Icons.calendar_month_outlined,
       ),
   ];
 }
@@ -214,19 +204,9 @@ List<_ProgressEntry> _valueProgress(List<Coin> coins, AppProvider provider) {
             coins.where((coin) => coin.valor == value).toList(),
           ),
           total: coins.where((coin) => coin.valor == value).length,
+          icon: Icons.euro,
         ),
   ];
-}
-
-_AchievementEntry _achievementEntry(
-  String label,
-  List<_ProgressEntry> entries,
-) {
-  return _AchievementEntry(
-    label: label,
-    completed: entries.where((entry) => entry.collected == entry.total).length,
-    total: entries.length,
-  );
 }
 
 List<Coin> _rarestCoins(List<Coin> coins) {
@@ -259,74 +239,66 @@ class _CollectionSummary extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final missing = total - collected;
     final progress = total == 0 ? 0.0 : collected / total;
+    final textTheme = Theme.of(context).textTheme;
 
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+        padding: const EdgeInsets.all(20),
+        child: Row(
           children: [
-            Text(
-              'Mi colección',
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _SummaryValue('Obtenidas', collected, colorScheme.primary),
-                _SummaryValue('Faltantes', missing, colorScheme.onSurfaceVariant),
-                _SummaryValue('Total catálogo', total, colorScheme.secondary),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 10,
-                backgroundColor: colorScheme.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  total > 0 && collected == total
-                      ? colorScheme.tertiary
-                      : colorScheme.primary,
-                ),
+            SizedBox(
+              width: 84,
+              height: 84,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 8,
+                    backgroundColor: colorScheme.surfaceContainerHighest,
+                    color: progress == 1
+                        ? colorScheme.tertiary
+                        : colorScheme.primary,
+                  ),
+                  Text(
+                    '${(progress * 100).round()}%',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              '${(progress * 100).toStringAsFixed(1)}% completado',
-              style: Theme.of(context).textTheme.bodySmall,
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Mi colección',
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$collected de $total monedas obtenidas',
+                    style: textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$missing por descubrir',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _SummaryValue extends StatelessWidget {
-  const _SummaryValue(this.label, this.value, this.color);
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Text(
-          '$value',
-          style: textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-        Text(label, style: textTheme.labelMedium),
-      ],
     );
   }
 }
@@ -349,64 +321,86 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({
-    required this.title,
-    required this.collected,
-    required this.total,
-    required this.icon,
-  });
+enum _MedalTier { locked, bronze, silver, gold, platinum }
 
-  final String title;
-  final int collected;
-  final int total;
-  final IconData icon;
+class _MedalStep {
+  const _MedalStep(this.tier, this.target);
 
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final progress = total == 0 ? 0.0 : collected / total;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Icon(icon, color: colorScheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 7,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text('$collected / $total'),
-          ],
-        ),
-      ),
-    );
-  }
+  final _MedalTier tier;
+  final int target;
 }
 
-class _ProgressListCard extends StatelessWidget {
-  const _ProgressListCard({
+List<_MedalStep> _medalSteps(int total) {
+  if (total <= 0) return const [];
+
+  final candidates = [
+    _MedalStep(_MedalTier.bronze, (total * 0.25).ceil()),
+    _MedalStep(_MedalTier.silver, (total * 0.5).ceil()),
+    _MedalStep(_MedalTier.gold, (total * 0.75).ceil()),
+    _MedalStep(_MedalTier.platinum, total),
+  ];
+  final steps = <_MedalStep>[];
+  for (final step in candidates) {
+    if (steps.isNotEmpty && steps.last.target == step.target) {
+      steps[steps.length - 1] = step;
+    } else {
+      steps.add(step);
+    }
+  }
+  return steps;
+}
+
+_MedalTier _currentMedalTier(_ProgressEntry entry) {
+  var currentTier = _MedalTier.locked;
+  for (final step in _medalSteps(entry.total)) {
+    if (entry.collected < step.target) break;
+    currentTier = step.tier;
+  }
+  return currentTier;
+}
+
+_MedalStep? _nextMedalStep(_ProgressEntry entry) {
+  for (final step in _medalSteps(entry.total)) {
+    if (entry.collected < step.target) return step;
+  }
+  return null;
+}
+
+String _medalTierLabel(_MedalTier tier) => switch (tier) {
+  _MedalTier.locked => 'Sin nivel',
+  _MedalTier.bronze => 'Bronce',
+  _MedalTier.silver => 'Plata',
+  _MedalTier.gold => 'Oro',
+  _MedalTier.platinum => 'Platino',
+};
+
+Color _medalTierColor(ColorScheme scheme, _MedalTier tier) => switch (tier) {
+  _MedalTier.locked => scheme.outlineVariant,
+  _MedalTier.bronze => scheme.secondary,
+  _MedalTier.silver => scheme.tertiary,
+  _MedalTier.gold || _MedalTier.platinum => scheme.primary,
+};
+
+Color _medalContainerColor(ColorScheme scheme, _MedalTier tier) =>
+    switch (tier) {
+      _MedalTier.locked => scheme.surfaceContainerHighest,
+      _MedalTier.bronze => scheme.secondaryContainer,
+      _MedalTier.silver => scheme.tertiaryContainer,
+      _MedalTier.gold => scheme.primaryContainer,
+      _MedalTier.platinum => scheme.primary,
+    };
+
+Color _medalOnContainerColor(ColorScheme scheme, _MedalTier tier) =>
+    switch (tier) {
+      _MedalTier.locked => scheme.onSurfaceVariant,
+      _MedalTier.bronze => scheme.onSecondaryContainer,
+      _MedalTier.silver => scheme.onTertiaryContainer,
+      _MedalTier.gold => scheme.onPrimaryContainer,
+      _MedalTier.platinum => scheme.onPrimary,
+    };
+
+class _MedalSection extends StatelessWidget {
+  const _MedalSection({
     required this.title,
     required this.entries,
     this.showFlags = false,
@@ -418,151 +412,252 @@ class _ProgressListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ExpansionTile(
-        shape: _statisticsExpansionShape,
-        collapsedShape: _statisticsExpansionShape,
-        clipBehavior: Clip.antiAlias,
-        title: Text(title),
-        subtitle: Text(
-          '${entries.where((entry) => entry.collected == entry.total).length}'
-          ' de ${entries.length} completados',
-        ),
-        children: entries.isEmpty
-            ? [const ListTile(title: Text('No hay monedas en el catálogo'))]
-            : [
-                for (final entry in entries)
-                  _ProgressRow(entry: entry, showFlag: showFlags),
-              ],
-      ),
-    );
-  }
-}
+    final theme = Theme.of(context);
+    final completed = entries
+        .where((entry) => entry.total > 0 && entry.collected == entry.total)
+        .length;
 
-class _ProgressRow extends StatelessWidget {
-  const _ProgressRow({required this.entry, this.showFlag = false});
-
-  final _ProgressEntry entry;
-  final bool showFlag;
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = entry.total == 0 ? 0.0 : entry.collected / entry.total;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-      child: Row(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showFlag) ...[
-            CoinImage(
-              filename: entry.image,
-              type: CoinImageType.flag,
-              width: 28,
-              height: 20,
-            ),
-            const SizedBox(width: 10),
-          ],
-          Expanded(
-            flex: 3,
-            child: Text(
-              entry.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Text(
+                '$completed de ${entries.length} completas',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 4,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(value: progress, minHeight: 6),
+          const SizedBox(height: 10),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'No hay medallas disponibles en esta categoría',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = (constraints.maxWidth / 160)
+                    .floor()
+                    .clamp(2, 4)
+                    .toInt();
+                return GridView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: entries.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisExtent: 174,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                  ),
+                  itemBuilder: (context, index) =>
+                      _MedalCard(entry: entries[index], showFlag: showFlags),
+                );
+              },
             ),
-          ),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 66,
-            child: Text(
-              '${entry.collected}/${entry.total}',
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _AchievementEntry {
-  const _AchievementEntry({
-    required this.label,
-    required this.completed,
-    required this.total,
-  });
+class _MedalCard extends StatelessWidget {
+  const _MedalCard({required this.entry, required this.showFlag});
 
-  final String label;
-  final int completed;
-  final int total;
-}
-
-class _AchievementCard extends StatelessWidget {
-  const _AchievementCard({
-    required this.title,
-    required this.icon,
-    required this.entries,
-  });
-
-  final String title;
-  final IconData icon;
-  final List<_AchievementEntry> entries;
+  final _ProgressEntry entry;
+  final bool showFlag;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final progress = entry.total == 0 ? 0.0 : entry.collected / entry.total;
+    final tier = _currentMedalTier(entry);
+    final tierColor = _medalTierColor(colorScheme, tier);
+    final ringColor = tier == _MedalTier.locked
+        ? colorScheme.primary
+        : tierColor;
+    final tierContainerColor = _medalContainerColor(colorScheme, tier);
+    final tierContentColor = _medalOnContainerColor(colorScheme, tier);
+
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: colorScheme.primary),
-                const SizedBox(width: 12),
-                Text(
-                  title,
-                  style: textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            for (final entry in entries)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(entry.label, style: textTheme.bodyMedium),
-                    Text(
-                      '${entry.completed} / ${entry.total}',
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: entry.total > 0 && entry.completed == entry.total
-                            ? colorScheme.tertiary
-                            : colorScheme.onSurface,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        onTap: () => _showMedalDetails(context, entry),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 68,
+                height: 68,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: progress),
+                  duration: const Duration(milliseconds: 450),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, animatedProgress, _) => Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        value: animatedProgress,
+                        strokeWidth: tier == _MedalTier.platinum ? 5 : 4,
+                        backgroundColor: colorScheme.outlineVariant,
+                        color: ringColor,
                       ),
-                    ),
-                  ],
+                      Container(
+                        width: 48,
+                        height: 48,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: tierContainerColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: showFlag && entry.image != null
+                            ? CoinImage(
+                                filename: entry.image,
+                                type: CoinImageType.flag,
+                                width: 32,
+                                height: 22,
+                              )
+                            : Icon(
+                                entry.icon,
+                                size: 24,
+                                color: tierContentColor,
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-          ],
+              const SizedBox(height: 7),
+              Text(
+                entry.label,
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                _medalTierLabel(tier),
+                style: textTheme.labelMedium?.copyWith(
+                  color: tier == _MedalTier.locked
+                      ? colorScheme.onSurfaceVariant
+                      : tierColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                '${entry.collected}/${entry.total}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+void _showMedalDetails(BuildContext context, _ProgressEntry entry) {
+  final tier = _currentMedalTier(entry);
+  final nextStep = _nextMedalStep(entry);
+  final colorScheme = Theme.of(context).colorScheme;
+
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) {
+      final textTheme = Theme.of(context).textTheme;
+      final nextLevelMessage = nextStep == null
+          ? 'Has alcanzado el nivel Platino.'
+          : 'Te faltan ${nextStep.target - entry.collected} monedas para '
+                'el nivel ${_medalTierLabel(nextStep.tier)}.';
+
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: _medalContainerColor(colorScheme, tier),
+                    foregroundColor: _medalOnContainerColor(colorScheme, tier),
+                    child: Icon(entry.icon),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(entry.label, style: textTheme.titleLarge),
+                        Text(
+                          _medalTierLabel(tier),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: _medalTierColor(colorScheme, tier),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                '${entry.collected} de ${entry.total} monedas obtenidas.',
+                style: textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                entry.total == 0
+                    ? 'Aún no hay monedas disponibles para esta medalla.'
+                    : nextLevelMessage,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cerrar'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _RarestCoinsCard extends StatelessWidget {
@@ -625,9 +720,7 @@ class _RareCoinRow extends StatelessWidget {
       subtitle: Text('${coin.paisES} · ${coin.yearRange}'),
       trailing: Text(
         coin.rareza ?? '',
-        style: Theme.of(context)
-            .textTheme
-            .labelLarge
+        style: Theme.of(context).textTheme.labelLarge
             ?.copyWith(fontWeight: FontWeight.bold),
       ),
       onTap: () => Navigator.push(
