@@ -70,10 +70,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Center(
                 child: Text(
                   '${provider.countCollected(provider.allCoins.where((c) => c.emitida).toList())}/${provider.allCoins.where((c) => c.emitida).length}',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: colorScheme.onPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ),
             ),
@@ -281,7 +281,7 @@ class _TypeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textTheme = Theme.of(context).textTheme;
     final layout = AdaptiveLayout.of(context);
     final progress = total > 0 ? collected / total : 0.0;
 
@@ -321,10 +321,10 @@ class _TypeButton extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: TextStyle(
-                        fontSize: isCompactCard ? 15 : 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: (isCompactCard
+                              ? textTheme.titleSmall
+                              : textTheme.titleMedium)
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     ClipRRect(
@@ -332,19 +332,19 @@ class _TypeButton extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 7,
-                        backgroundColor:
-                            isDark ? Colors.grey[700] : Colors.grey[300],
+                        backgroundColor: colorScheme.surfaceContainerHighest,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          progress == 1.0 ? Colors.green : colorScheme.primary,
+                          progress == 1.0
+                              ? colorScheme.tertiary
+                              : colorScheme.primary,
                         ),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '$collected / $total',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.onSurface.withValues(alpha: 0.6),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -395,9 +395,7 @@ class _ErrorView extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               'Descarga inicial requerida',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
+              style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
@@ -405,7 +403,7 @@ class _ErrorView extends StatelessWidget {
             Text(
               'EuroCoinDex necesita conexión a internet la primera vez para descargar la base de datos de monedas y preparar tu álbum digital.\n\nUna vez descargada, podrás usar toda la aplicación completamente sin conexión.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: colorScheme.onSurfaceVariant,
                     height: 1.4,
                   ),
               textAlign: TextAlign.center,
@@ -415,7 +413,9 @@ class _ErrorView extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 message,
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                 textAlign: TextAlign.center,
               ),
             ],

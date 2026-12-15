@@ -70,7 +70,7 @@ class _CoinImageState extends State<CoinImage> {
   @override
   Widget build(BuildContext context) {
     final url = widget._url;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
     final width = widget.width;
     final height = widget.height;
     final borderRadius = widget.borderRadius ??
@@ -79,27 +79,27 @@ class _CoinImageState extends State<CoinImage> {
             : null);
 
     final shimmerPlaceholder = Shimmer.fromColors(
-      baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
-      highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+      baseColor: colorScheme.surfaceContainerHighest,
+      highlightColor: colorScheme.surfaceContainerLow,
       child: Container(width: width, height: height, color: Colors.white),
     );
 
     final staticPlaceholder = Container(
       width: width,
       height: height,
-      color: isDark ? Colors.grey[800] : Colors.grey[300],
+      color: colorScheme.surfaceContainerHighest,
     );
 
     final errorWidget = Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey[800] : Colors.grey[200],
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: borderRadius,
       ),
       child: Icon(
         widget.type == CoinImageType.flag ? Icons.flag : Icons.euro,
-        color: isDark ? Colors.grey[600] : Colors.grey[400],
+        color: colorScheme.onSurfaceVariant,
         size: (width ?? 40) * 0.5,
       ),
     );

@@ -272,10 +272,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showSnack(String msg, {bool isError = false}) {
+    final colorScheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg),
-        backgroundColor: isError ? Colors.red : Colors.green,
+        content: Text(
+          msg,
+          style: TextStyle(
+            color: isError
+                ? colorScheme.onErrorContainer
+                : colorScheme.onTertiaryContainer,
+          ),
+        ),
+        backgroundColor: isError
+            ? colorScheme.errorContainer
+            : colorScheme.tertiaryContainer,
       ),
     );
   }
@@ -291,12 +301,11 @@ class _SectionHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
         child: Text(
           text.toUpperCase(),
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.primary,
-            letterSpacing: 1.2,
-          ),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+                letterSpacing: 1.2,
+              ),
         ),
       );
 }

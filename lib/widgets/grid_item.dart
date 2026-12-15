@@ -28,7 +28,7 @@ class GridItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textTheme = Theme.of(context).textTheme;
 
     final hasProgress = collected != null && total != null && total! > 0;
     final progress = hasProgress ? collected! / total! : 0.0;
@@ -59,8 +59,9 @@ class GridItem extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   label!,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600),
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -74,12 +75,10 @@ class GridItem extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 4,
-                    backgroundColor: isDark
-                        ? Colors.grey[700]
-                        : Colors.grey[300],
+                    backgroundColor: colorScheme.surfaceContainerHighest,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       progress == 1.0
-                          ? Colors.green
+                          ? colorScheme.tertiary
                           : colorScheme.primary,
                     ),
                   ),
@@ -87,9 +86,8 @@ class GridItem extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '$collected/$total',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

@@ -485,6 +485,8 @@ class _ImageGalleryState extends State<_ImageGallery> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       children: [
         ClipRRect(
@@ -519,16 +521,18 @@ class _ImageGalleryState extends State<_ImageGallery> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
                   color: _current == i
-                      ? Theme.of(context).colorScheme.primary
-                      : Colors.grey,
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Toca para ampliar · Desliza para ver más',
-            style: TextStyle(fontSize: 11, color: Colors.grey),
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ],
@@ -572,17 +576,16 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.bold,
-        color: Theme.of(context).colorScheme.primary,
-        letterSpacing: 0.5,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+                letterSpacing: 0.5,
+              ),
+        ),
+      );
 }
 
 class _DetailRow extends StatelessWidget {
@@ -594,10 +597,11 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final valueText = Text(
       value,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+      style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
     );
 
     return Padding(
@@ -609,9 +613,8 @@ class _DetailRow extends StatelessWidget {
             width: 120,
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
-                color: isDark ? Colors.grey[400] : Colors.grey[600],
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ),

@@ -51,26 +51,35 @@ class _SearchScreenState extends State<SearchScreen> {
         : null;
 
     if (provider.state == LoadingState.error) {
+      final colorScheme = Theme.of(context).colorScheme;
+      final textTheme = Theme.of(context).textTheme;
       return Scaffold(
         appBar: AppBar(title: const Text('Buscar')),
-        body: const Center(
+        body: Center(
           child: Padding(
-            padding: EdgeInsets.all(32),
+            padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.cloud_off_outlined, size: 64, color: Colors.grey),
-                SizedBox(height: 16),
+                Icon(
+                  Icons.cloud_off_outlined,
+                  size: 64,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 16),
                 Text(
                   'Catálogo no disponible',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
                   'Descarga el catálogo desde la pestaña Inicio con conexión a internet para poder buscar monedas.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -341,17 +350,21 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     if (_results == null) {
-      return const Center(
+      final colorScheme = Theme.of(context).colorScheme;
+      final textTheme = Theme.of(context).textTheme;
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.search, size: 64, color: Colors.grey),
-              SizedBox(height: 12),
+              Icon(Icons.search, size: 64, color: colorScheme.onSurfaceVariant),
+              const SizedBox(height: 12),
               Text(
                 'Selecciona los filtros y pulsa Buscar',
-                style: TextStyle(color: Colors.grey),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -368,17 +381,16 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               Text(
                 '${displayed!.length} resultado${displayed.length != 1 ? 's' : ''}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               Text(
                 '${provider.countCollected(_results!)}/${_results!.length} obtenidas',
-                style: TextStyle(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5),
-                  fontSize: 12,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

@@ -23,7 +23,7 @@ class CoinListItem extends StatelessWidget {
     final provider = context.watch<AppProvider>();
     final collected = provider.isCollected(coin.id);
     final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textTheme = Theme.of(context).textTheme;
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -60,9 +60,8 @@ class CoinListItem extends StatelessWidget {
                     // Valor
                     Text(
                       coin.valorLabel,
-                      style: TextStyle(
+                      style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
-                        fontSize: 15,
                         color: colorScheme.primary,
                       ),
                     ),
@@ -72,8 +71,9 @@ class CoinListItem extends StatelessWidget {
                       coin.conm
                           ? (coin.titulo ?? coin.descrSerieES ?? '')
                           : (coin.descrSerieES ?? ''),
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w500),
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -83,11 +83,8 @@ class CoinListItem extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         coin.descrCoinES!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? Colors.grey[300]
-                              : Colors.grey[700],
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                           height: 1.3,
                         ),
                       ),
@@ -97,18 +94,16 @@ class CoinListItem extends StatelessWidget {
                     if (coin.paisVO.isNotEmpty)
                       Text(
                         coin.paisVO,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
                     // Año(s)
                     Text(
                       coin.yearRange,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -124,12 +119,14 @@ class CoinListItem extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: collected
                         ? colorScheme.primary
-                        : (isDark ? Colors.grey[700] : Colors.grey[200]),
+                        : colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(
                     collected ? Icons.check : Icons.add,
-                    color: collected ? Colors.white : Colors.grey,
+                    color: collected
+                        ? colorScheme.onPrimary
+                        : colorScheme.onSurfaceVariant,
                     size: 18,
                   ),
                 ),

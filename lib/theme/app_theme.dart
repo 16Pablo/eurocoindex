@@ -31,15 +31,10 @@ class AppTheme {
         foregroundColor: scheme.onPrimary,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: scheme.onPrimary,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         selectedItemColor: scheme.primary,
-        unselectedItemColor: Colors.grey,
+        unselectedItemColor: scheme.onSurfaceVariant,
         backgroundColor: scheme.surface,
         type: BottomNavigationBarType.fixed,
       ),
@@ -64,7 +59,6 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: scheme.primaryContainer.withValues(alpha: 0.5),
         selectedColor: scheme.primary,
-        labelStyle: const TextStyle(fontSize: 13),
         shape: const StadiumBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -112,15 +106,10 @@ class AppTheme {
         foregroundColor: scheme.onSurface,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: scheme.onSurface,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         selectedItemColor: scheme.primary,
-        unselectedItemColor: Colors.grey,
+        unselectedItemColor: scheme.onSurfaceVariant,
         backgroundColor: scheme.surfaceContainerHighest,
         type: BottomNavigationBarType.fixed,
       ),
@@ -145,7 +134,6 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: scheme.primaryContainer.withValues(alpha: 0.4),
         selectedColor: scheme.primary,
-        labelStyle: TextStyle(fontSize: 13, color: scheme.onSurface),
         shape: const StadiumBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -185,15 +173,6 @@ class AppTheme {
       indicatorColor: scheme.secondaryContainer,
       selectedIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
       unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
-      selectedLabelTextStyle: TextStyle(
-        color: scheme.onSurface,
-        fontWeight: FontWeight.w600,
-        fontSize: 12,
-      ),
-      unselectedLabelTextStyle: TextStyle(
-        color: scheme.onSurfaceVariant,
-        fontSize: 12,
-      ),
     );
   }
 }

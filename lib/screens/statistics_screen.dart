@@ -276,7 +276,7 @@ class _CollectionSummary extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _SummaryValue('Obtenidas', collected, colorScheme.primary),
-                _SummaryValue('Faltantes', missing, Colors.grey),
+                _SummaryValue('Faltantes', missing, colorScheme.onSurfaceVariant),
                 _SummaryValue('Total catálogo', total, colorScheme.secondary),
               ],
             ),
@@ -289,7 +289,7 @@ class _CollectionSummary extends StatelessWidget {
                 backgroundColor: colorScheme.surfaceContainerHighest,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   total > 0 && collected == total
-                      ? Colors.green
+                      ? colorScheme.tertiary
                       : colorScheme.primary,
                 ),
               ),
@@ -315,17 +315,17 @@ class _SummaryValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       children: [
         Text(
           '$value',
-          style: TextStyle(
-            fontSize: 24,
+          style: textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: color,
           ),
         ),
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
+        Text(label, style: textTheme.labelMedium),
       ],
     );
   }
@@ -380,7 +380,10 @@ class _ProgressCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   ClipRRect(
@@ -516,6 +519,7 @@ class _AchievementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -529,7 +533,8 @@ class _AchievementCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -540,13 +545,13 @@ class _AchievementCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(entry.label),
+                    Text(entry.label, style: textTheme.bodyMedium),
                     Text(
                       '${entry.completed} / ${entry.total}',
-                      style: TextStyle(
+                      style: textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: entry.total > 0 && entry.completed == entry.total
-                            ? Colors.green
+                            ? colorScheme.tertiary
                             : colorScheme.onSurface,
                       ),
                     ),
@@ -620,7 +625,10 @@ class _RareCoinRow extends StatelessWidget {
       subtitle: Text('${coin.paisES} · ${coin.yearRange}'),
       trailing: Text(
         coin.rareza ?? '',
-        style: const TextStyle(fontWeight: FontWeight.bold),
+        style: Theme.of(context)
+            .textTheme
+            .labelLarge
+            ?.copyWith(fontWeight: FontWeight.bold),
       ),
       onTap: () => Navigator.push(
         context,
