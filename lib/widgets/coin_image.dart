@@ -73,6 +73,10 @@ class _CoinImageState extends State<CoinImage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final width = widget.width;
     final height = widget.height;
+    final borderRadius = widget.borderRadius ??
+        (widget.type == CoinImageType.flag
+            ? BorderRadius.circular(2)
+            : null);
 
     final shimmerPlaceholder = Shimmer.fromColors(
       baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
@@ -91,7 +95,7 @@ class _CoinImageState extends State<CoinImage> {
       height: height,
       decoration: BoxDecoration(
         color: isDark ? Colors.grey[800] : Colors.grey[200],
-        borderRadius: widget.borderRadius,
+        borderRadius: borderRadius,
       ),
       child: Icon(
         widget.type == CoinImageType.flag ? Icons.flag : Icons.euro,
@@ -139,8 +143,8 @@ class _CoinImageState extends State<CoinImage> {
       },
     );
 
-    if (widget.borderRadius != null) {
-      image = ClipRRect(borderRadius: widget.borderRadius!, child: image);
+    if (borderRadius != null) {
+      image = ClipRRect(borderRadius: borderRadius, child: image);
     }
 
     return image;
