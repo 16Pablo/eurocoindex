@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,22 +75,35 @@ class _CoinImageState extends State<CoinImage> {
     final colorScheme = Theme.of(context).colorScheme;
     final width = widget.width;
     final height = widget.height;
-    final borderRadius = widget.borderRadius ??
-        (widget.type == CoinImageType.flag
-            ? BorderRadius.circular(2)
-            : null);
+    final isFlag = widget.type == CoinImageType.flag;
+    final flagRadius = math.min(width ?? 40, height ?? 40) * 0.08;
+    final borderRadius =
+        widget.borderRadius ??
+        (isFlag ? BorderRadius.circular(flagRadius) : null);
 
-    final shimmerPlaceholder = Shimmer.fromColors(
+    final shimmer = Shimmer.fromColors(
       baseColor: colorScheme.surfaceContainerHighest,
       highlightColor: colorScheme.surfaceContainerLow,
       child: Container(width: width, height: height, color: Colors.white),
     );
+    final shimmerPlaceholder = isFlag
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(flagRadius),
+            child: shimmer,
+          )
+        : shimmer;
 
-    final staticPlaceholder = Container(
+    final staticPlaceholderContent = Container(
       width: width,
       height: height,
       color: colorScheme.surfaceContainerHighest,
     );
+    final staticPlaceholder = isFlag
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(flagRadius),
+            child: staticPlaceholderContent,
+          )
+        : staticPlaceholderContent;
 
     final errorWidget = Container(
       width: width,
@@ -116,6 +131,9 @@ class _CoinImageState extends State<CoinImage> {
 
         if (cachedFile != null &&
             cachedFile.validTill.isAfter(DateTime.now())) {
+          if (isFlag) {
+            return _buildRoundedFlag(FileImage(cachedFile.file));
+          }
           return Image.file(
             cachedFile.file,
             width: width,
@@ -136,6 +154,9 @@ class _CoinImageState extends State<CoinImage> {
           width: width,
           height: height,
           fit: widget.fit,
+          imageBuilder: isFlag
+              ? (_, imageProvider) => _buildRoundedFlag(imageProvider)
+              : null,
           placeholder: (_, _) =>
               hasConfirmedMiss ? shimmerPlaceholder : staticPlaceholder,
           errorWidget: (_, _, _) => errorWidget,
@@ -143,10 +164,39 @@ class _CoinImageState extends State<CoinImage> {
       },
     );
 
-    if (borderRadius != null) {
+    if (borderRadius != null && !isFlag) {
       image = ClipRRect(borderRadius: borderRadius, child: image);
     }
 
     return image;
   }
+
+  Widget _buildRoundedFlag(ImageProvider<Object> imageProvider) {
+    return SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: FittedBox(
+        fit: widget.fit,
+        child: ClipPath(
+          clipper: const _ProportionalFlagClipper(),
+          child: Image(image: imageProvider),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProportionalFlagClipper extends CustomClipper<Path> {
+  const _ProportionalFlagClipper();
+
+  @override
+  Path getClip(Size size) {
+    final radius = math.min(size.width, size.height) * 0.08;
+    return Path()..addRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+    );
+  }
+
+  @override
+  bool shouldReclip(_ProportionalFlagClipper oldClipper) => false;
 }
