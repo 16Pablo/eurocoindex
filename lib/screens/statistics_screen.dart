@@ -48,11 +48,6 @@ class _StatisticsContent extends StatelessWidget {
     final normalCoins = emittedCoins.where((coin) => !coin.conm).toList();
     final commemorativeCoins = emittedCoins.where((coin) => coin.conm).toList();
     final normalCountries = _countryProgress(normalCoins, provider);
-    final commemorativeCountries = _countryProgress(
-      commemorativeCoins,
-      provider,
-    );
-    final normalSeries = _seriesProgress(normalCoins, provider);
     final commemorativeSeries = _seriesProgress(commemorativeCoins, provider);
     final commemorativeYears = _yearProgress(commemorativeCoins, provider);
     final normalValues = _valueProgress(normalCoins, provider);
@@ -95,15 +90,6 @@ class _StatisticsContent extends StatelessWidget {
               title: 'Países · monedas normales',
               entries: normalCountries,
               showFlags: true,
-            ),
-            _MedalSection(
-              title: 'Países · conmemorativas',
-              entries: commemorativeCountries,
-              showFlags: true,
-            ),
-            _MedalSection(
-              title: 'Series · monedas normales',
-              entries: normalSeries,
             ),
             _MedalSection(
               title: 'Series · conmemorativas',
@@ -248,14 +234,14 @@ class _CollectionSummary extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 84,
-              height: 84,
+              width: 116,
+              height: 116,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   CircularProgressIndicator(
                     value: progress,
-                    strokeWidth: 8,
+                    strokeWidth: 9,
                     backgroundColor: colorScheme.surfaceContainerHighest,
                     color: progress == 1
                         ? colorScheme.tertiary
@@ -270,7 +256,7 @@ class _CollectionSummary extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 20),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,63 +404,58 @@ class _MedalSection extends StatelessWidget {
         .length;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              Text(
-                '$completed de ${entries.length} completas',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (entries.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'No hay medallas disponibles en esta categoría',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            )
-          else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = (constraints.maxWidth / 160)
-                    .floor()
-                    .clamp(2, 4)
-                    .toInt();
-                return GridView.builder(
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: entries.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    mainAxisExtent: 174,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                  ),
-                  itemBuilder: (context, index) =>
-                      _MedalCard(entry: entries[index], showFlag: showFlags),
-                );
-              },
+      padding: const EdgeInsets.only(top: 8),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: ExpansionTile(
+          initiallyExpanded: false,
+          shape: _statisticsExpansionShape,
+          collapsedShape: _statisticsExpansionShape,
+          clipBehavior: Clip.antiAlias,
+          title: Text(
+            title,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
             ),
-        ],
+          ),
+          subtitle: Text('$completed de ${entries.length} completas'),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          children: [
+            if (entries.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'No hay medallas disponibles en esta categoría',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              )
+            else
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final columns = (constraints.maxWidth / 160)
+                      .floor()
+                      .clamp(2, 4)
+                      .toInt();
+                  return GridView.builder(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: entries.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisExtent: 174,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                    ),
+                    itemBuilder: (context, index) =>
+                        _MedalCard(entry: entries[index], showFlag: showFlags),
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -671,7 +652,7 @@ class _RarestCoinsCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ExpansionTile(
-        initiallyExpanded: true,
+        initiallyExpanded: false,
         shape: _statisticsExpansionShape,
         collapsedShape: _statisticsExpansionShape,
         clipBehavior: Clip.antiAlias,
