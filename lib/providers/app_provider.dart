@@ -329,45 +329,120 @@ class _CoinSearchRequest {
 }
 
 List<Coin> _searchCoins(_CoinSearchRequest request) {
-  return request.coins.where((c) {
-    if (!c.emitida) return false;
-    if (request.valor != null && c.valor != request.valor) return false;
-    if (request.idPais != null && c.idPais != request.idPais) return false;
-    if (request.year != null && !c.issuedInYear(request.year!)) return false;
+  final query = request.query;
+  final matches = <({Coin coin, int relevance})>[];
+
+  for (final c in request.coins) {
+    if (!c.emitida) continue;
+    if (request.valor != null && c.valor != request.valor) continue;
+    if (request.idPais != null && c.idPais != request.idPais) continue;
+    if (request.year != null && !c.issuedInYear(request.year!)) continue;
     if (request.tag != null &&
         c.tagES != request.tag &&
         c.subtagES != request.tag &&
         c.coincidencia != request.tag) {
-      return false;
+      continue;
     }
-    final query = request.query;
-    if (query != null &&
-        query.isNotEmpty &&
-        ![
-          c.titulo,
-          c.descrCoinES,
-          c.motivoES,
-          c.tagES,
-          c.paisES,
-          c.paisVO,
-        ]
-            .whereType<String>()
-            .any((value) => _normalizeSearchText(value).contains(query))) {
-      return false;
+
+    final searchableValues = [
+      c.titulo,
+      c.descrCoinES,
+      c.motivoES,
+      c.tagES,
+      c.paisES,
+      c.paisVO,
+    ].whereType<String>();
+    final relevance = query == null || query.isEmpty
+        ? 0
+        : _searchRelevance(searchableValues, query);
+    if (relevance != null) {
+      matches.add((coin: c, relevance: relevance));
     }
-    return true;
-  }).toList()
-    ..sort((a, b) {
-      final valorCmp = b.valor.compareTo(a.valor);
-      if (valorCmp != 0) return valorCmp;
-      final anoCmp = a.anoInicio.compareTo(b.anoInicio);
-      if (anoCmp != 0) return anoCmp;
-      final dateCmp = a.sortKey.compareTo(b.sortKey);
-      if (dateCmp != 0) return dateCmp;
-      final titleA = a.titulo ?? a.descrSerieES ?? '';
-      final titleB = b.titulo ?? b.descrSerieES ?? '';
-      return titleA.compareTo(titleB);
-    });
+  }
+
+  matches.sort((a, b) {
+    final relevanceCmp = a.relevance.compareTo(b.relevance);
+    if (relevanceCmp != 0) return relevanceCmp;
+    final valorCmp = b.coin.valor.compareTo(a.coin.valor);
+    if (valorCmp != 0) return valorCmp;
+    final anoCmp = a.coin.anoInicio.compareTo(b.coin.anoInicio);
+    if (anoCmp != 0) return anoCmp;
+    final dateCmp = a.coin.sortKey.compareTo(b.coin.sortKey);
+    if (dateCmp != 0) return dateCmp;
+    final titleA = a.coin.titulo ?? a.coin.descrSerieES ?? '';
+    final titleB = b.coin.titulo ?? b.coin.descrSerieES ?? '';
+    return titleA.compareTo(titleB);
+  });
+
+  return matches.map((match) => match.coin).toList();
+}
+
+final _wordSeparators = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+int? _searchRelevance(Iterable<String> values, String query) {
+  final queryWords = _searchWords(query);
+  final stemmedQueryWords = queryWords.map(_stemSpanishWord).toList();
+  var bestRelevance = 2;
+  var foundMatch = false;
+
+  for (final value in values) {
+    final normalizedValue = _normalizeSearchText(value);
+    if (normalizedValue == query) return 0;
+
+    final valueWords = _searchWords(normalizedValue);
+    if (_containsWordSequence(valueWords, queryWords)) {
+      bestRelevance = 0;
+      foundMatch = true;
+      continue;
+    }
+
+    if (_containsWordSequence(
+      valueWords.map(_stemSpanishWord).toList(),
+      stemmedQueryWords,
+    )) {
+      if (bestRelevance > 1) bestRelevance = 1;
+      foundMatch = true;
+      continue;
+    }
+
+    if (normalizedValue.contains(query)) foundMatch = true;
+  }
+
+  return foundMatch ? bestRelevance : null;
+}
+
+List<String> _searchWords(String value) => value
+    .split(_wordSeparators)
+    .where((word) => word.isNotEmpty)
+    .toList();
+
+bool _containsWordSequence(List<String> words, List<String> queryWords) {
+  if (queryWords.isEmpty || queryWords.length > words.length) return false;
+  for (var start = 0; start <= words.length - queryWords.length; start++) {
+    var matches = true;
+    for (var offset = 0; offset < queryWords.length; offset++) {
+      if (words[start + offset] != queryWords[offset]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) return true;
+  }
+  return false;
+}
+
+String _stemSpanishWord(String word) {
+  var stem = word;
+  if (stem.length > 4 && stem.endsWith('es')) {
+    stem = stem.substring(0, stem.length - 2);
+  } else if (stem.length > 3 && stem.endsWith('s')) {
+    stem = stem.substring(0, stem.length - 1);
+  }
+
+  if (stem.length > 3 && (stem.endsWith('a') || stem.endsWith('o'))) {
+    stem = stem.substring(0, stem.length - 1);
+  }
+  return stem;
 }
 
 const _searchCharacterGroups = {
