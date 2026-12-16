@@ -190,7 +190,7 @@ class AppProvider extends ChangeNotifier {
         idPais: idPais,
         year: year,
         tag: tag,
-        query: text?.trim().toLowerCase(),
+        query: text == null ? null : _normalizeSearchText(text.trim()),
       ),
       debugLabel: 'search coins',
     );
@@ -343,9 +343,16 @@ List<Coin> _searchCoins(_CoinSearchRequest request) {
     final query = request.query;
     if (query != null &&
         query.isNotEmpty &&
-        ![c.titulo, c.descrCoinES, c.motivoES, c.tagES, c.paisES]
+        ![
+          c.titulo,
+          c.descrCoinES,
+          c.motivoES,
+          c.tagES,
+          c.paisES,
+          c.paisVO,
+        ]
             .whereType<String>()
-            .any((value) => value.toLowerCase().contains(query))) {
+            .any((value) => _normalizeSearchText(value).contains(query))) {
       return false;
     }
     return true;
@@ -361,4 +368,51 @@ List<Coin> _searchCoins(_CoinSearchRequest request) {
       final titleB = b.titulo ?? b.descrSerieES ?? '';
       return titleA.compareTo(titleB);
     });
+}
+
+const _searchCharacterGroups = {
+  'a': 'áàâãäåāăą',
+  'c': 'çćĉċč',
+  'd': 'ďđ',
+  'e': 'éèêëēĕėęě',
+  'g': 'ĝğġģ',
+  'h': 'ĥħ',
+  'i': 'íìîïĩīĭįı',
+  'j': 'ĵ',
+  'k': 'ķ',
+  'l': 'ĺļľŀł',
+  'n': 'ñńņň',
+  'o': 'óòôõöōŏőø',
+  'r': 'ŕŗř',
+  's': 'śŝşš',
+  't': 'ţťŧ',
+  'u': 'úùûüũūŭůűų',
+  'w': 'ŵ',
+  'y': 'ýÿŷ',
+  'z': 'źżž',
+  'α': 'ά',
+  'ε': 'έ',
+  'η': 'ή',
+  'ι': 'ίϊΐ',
+  'ο': 'ό',
+  'σ': 'ς',
+  'υ': 'ύϋΰ',
+  'ω': 'ώ',
+  'е': 'ё',
+};
+
+final _searchCharacterReplacements = {
+  for (final group in _searchCharacterGroups.entries)
+    for (final rune in group.value.runes)
+      String.fromCharCode(rune): group.key,
+};
+
+String _normalizeSearchText(String value) {
+  final normalized = StringBuffer();
+  for (final rune in value.toLowerCase().runes) {
+    if (rune >= 0x0300 && rune <= 0x036f) continue;
+    final character = String.fromCharCode(rune);
+    normalized.write(_searchCharacterReplacements[character] ?? character);
+  }
+  return normalized.toString();
 }
