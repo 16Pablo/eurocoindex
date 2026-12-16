@@ -231,17 +231,20 @@ class _CollectionSummary extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 116,
-              height: 116,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            const compact = 320.0;
+            final stackContent = constraints.maxWidth < compact;
+            final progressCircle = SizedBox(
+              width: 160,
+              height: 160,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   CircularProgressIndicator(
                     value: progress,
                     strokeWidth: 9,
+                    strokeCap: StrokeCap.round,
                     backgroundColor: colorScheme.surfaceContainerHighest,
                     color: progress == 1
                         ? colorScheme.tertiary
@@ -255,34 +258,47 @@ class _CollectionSummary extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Mi colección',
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+            );
+            final summary = Column(
+              crossAxisAlignment: stackContent
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Mi colección',
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$collected de $total monedas obtenidas',
-                    style: textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$collected de $total monedas obtenidas',
+                  style: textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$missing por descubrir',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$missing por descubrir',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+                ),
+              ],
+            );
+
+            if (stackContent) {
+              return Column(
+                children: [progressCircle, const SizedBox(height: 16), summary],
+              );
+            }
+
+            return Row(
+              children: [
+                progressCircle,
+                const SizedBox(width: 16),
+                Expanded(child: summary),
+              ],
+            );
+          },
         ),
       ),
     );
