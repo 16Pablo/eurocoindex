@@ -154,12 +154,6 @@ class _SearchScreenState extends State<SearchScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _FreeTextSearchField(
-                            controller: _textController,
-                            enabled: !_isSearching,
-                            onSubmitted: (_) => _doSearch(),
-                          ),
-                          const SizedBox(height: 10),
                           _DropdownField<int>(
                             label: 'Valor',
                             value: _selectedValor,
@@ -194,6 +188,12 @@ class _SearchScreenState extends State<SearchScreen> {
                             onChanged: _isSearching
                                 ? null
                                 : (v) => setState(() => _selectedTag = v),
+                          ),
+                          const SizedBox(height: 10),
+                          _FreeTextSearchField(
+                            controller: _textController,
+                            enabled: !_isSearching,
+                            onSubmitted: (_) => _doSearch(),
                           ),
                           const SizedBox(height: 14),
                           FilledButton.icon(
@@ -238,12 +238,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 child: Column(
                   children: [
-                    _FreeTextSearchField(
-                      controller: _textController,
-                      enabled: !_isSearching,
-                      onSubmitted: (_) => _doSearch(),
-                    ),
-                    const SizedBox(height: 10),
                     Row(
                       children: [
                         Expanded(
@@ -294,6 +288,12 @@ class _SearchScreenState extends State<SearchScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 10),
+                    _FreeTextSearchField(
+                      controller: _textController,
+                      enabled: !_isSearching,
+                      onSubmitted: (_) => _doSearch(),
                     ),
                     const SizedBox(height: 12),
                     Row(
