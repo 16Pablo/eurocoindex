@@ -231,11 +231,9 @@ class _CollectionSummary extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            const compact = 320.0;
-            final stackContent = constraints.maxWidth < compact;
-            final progressCircle = SizedBox(
+        child: Row(
+          children: [
+            SizedBox(
               width: 160,
               height: 160,
               child: Stack(
@@ -258,47 +256,34 @@ class _CollectionSummary extends StatelessWidget {
                   ),
                 ],
               ),
-            );
-            final summary = Column(
-              crossAxisAlignment: stackContent
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Mi colección',
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Mi colección',
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$collected de $total monedas obtenidas',
-                  style: textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$missing por descubrir',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                  const SizedBox(height: 4),
+                  Text(
+                    '$collected de $total monedas obtenidas',
+                    style: textTheme.bodyLarge,
                   ),
-                ),
-              ],
-            );
-
-            if (stackContent) {
-              return Column(
-                children: [progressCircle, const SizedBox(height: 16), summary],
-              );
-            }
-
-            return Row(
-              children: [
-                progressCircle,
-                const SizedBox(width: 16),
-                Expanded(child: summary),
-              ],
-            );
-          },
+                  const SizedBox(height: 4),
+                  Text(
+                    '$missing por descubrir',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
